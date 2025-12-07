@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student.name }} - Detalle{% endblock %}
+
+{% block content %}
+<div class="container student-detail">
+    <!-- Header del Estudiante -->
+    <div class="student-detail-header">
+        <a href="{{ url_for('teacher_students') }}" class="back-button">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+        
+        <div class="student-header-content">
+            <div class="student-avatar-large">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <div class="student-header-info">
+                <h1>{{ student.name }}</h1>
+                <p class="student-email"><i class="fas fa-envelope"></i> {{ student.email }}</p>
+                <div class="student-meta">
+                    <span class="level-badge level-{{ student.level|lower }}">
+                        {{ student.level }}
+                    </span>
+                    <span class="score-badge">
+                        <i class="fas fa-star"></i> Promedio: {{ student.average_score|round(1) }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estadísticas del Estudiante -->
+    <div class="student-stats-grid">
+        <div class="stat-box">
+            <i class="fas fa-clipboard-check"></i>
+            <h3>{{ evaluations|length }}</h3>
+            <p>Evaluaciones</p>
+        </div>
+
+        <div class="stat-box">
+            <i class="fas fa-trophy"></i>
+            <h3>{{ badges|length }}/12</h3>
+            <p>Badges</p>
+        </div>
+
+        <div class="stat-box">
+            <i class="fas fa-star"></i>
+            <h3>{{ student.average_score|round(1) }}</h3>
+            <p>Promedio</p>
+        </div>
+
+        <div class="stat-box">
+            <i class="fas fa-signal"></i>
+            <h3>{{ student.level }}</h3>
+            <p>Nivel</p>
+        </div>
+    </div>
+
+    <div class="student-detail-grid">
+        <!-- Evaluaciones del Estudiante -->
+        <div class="detail-section">
+            <div class="section-header">
+                <h2><i class="fas fa-history"></i> Evaluaciones Recientes</h2>
+            </div>
+
+            {% if evaluations %}
+                <div class="evaluations-timeline">
+                    {% for eval in evaluations[:10] %}
+                    <div class="evaluation-timeline-item">
+                        <div class="evaluation-marker {{ eval.status }}"></div>
+                        <div class="evaluation-content">
+                            <div class="evaluation-header">
+                                <h4>{{ eval.exercise_title }}</h4>
+                                <span class="score-badge score-{{ eval.status }}">
+                                    {{ eval.score }}
+                                </span>
+                            </div>
+                            <div class="evaluation-meta">
+                                <span class="eval-topic">
+                                    <i class="fas fa-tag"></i> {{ eval.topic }}
+                                </span>
+                                <span class="eval-date">
+                                    <i class="fas fa-clock"></i> {{ eval.date }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% if evaluations|length > 10 %}
+                    <p class="text-center text-muted">
+                        Mostrando 10 de {{ evaluations|length }} evaluaciones
+                    </p>
+                {% endif %}
+            {% else %}
+                <div class="empty-state-small">
+                    <i class="fas fa-clipboard"></i>
+                    <p>Sin evaluaciones aún</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Progreso de Badges -->
+        <div class="detail-section">
+            <div class="section-header">
+                <h2><i class="fas fa-medal"></i> Progreso de Badges</h2>
+            </div>
+
+            <div class="badge-progress-list">
+                {% for badge in badge_progress.badges %}
+                <div class="badge-progress-item {% if badge.unlocked %}unlocked{% endif %}">
+                    <div class="badge-icon-medium">
+                        {% if badge.unlocked %}
+                            ✅
+                        {% else %}
+                            🔒
+                        {% endif %}
+                    </div>
+                    <div class="badge-progress-info">
+                        <h4>{{ badge.name }}</h4>
+                        <div class="progress-bar-small">
+                            <div class="progress-fill" style="width: {{ badge.percentage }}%"></div>
+                        </div>
+                        <small>{{ badge.progress }}/{{ badge.required }} - {{ badge.percentage|round(0)|int }}%</small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="badge-summary">
+                <p><strong>Total:</strong> {{ badge_progress.total_unlocked }}/{{ badge_progress.total_badges }} badges desbloqueados</p>
+            </div>
+        </div>
+
+        <!-- Badges Desbloqueados -->
+        {% if badges %}
+        <div class="detail-section">
+            <div class="section-header">
+                <h2><i class="fas fa-trophy"></i> Badges Desbloqueados</h2>
+            </div>
+
+            <div class="badges-grid-small">
+                {% for badge in badges %}
+                <div class="badge-card-small">
+                    <div class="badge-icon">{{ badge.icon }}</div>
+                    <h5>{{ badge.name }}</h5>
+                    <small>{{ badge.unlocked_at[:10] }}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

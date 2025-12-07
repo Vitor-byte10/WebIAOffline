@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - {{ user.name }}{% endblock %}
+
+{% block content %}
+<div class="container dashboard">
+    <div class="dashboard-header">
+        <h1>
+            <i class="fas fa-home"></i> Bienvenido, {{ user.name }}
+        </h1>
+        <div class="user-level">
+            <span class="level-badge level-{{ user.level|lower }}">
+                {{ user.level }}
+            </span>
+            <span class="level-score">
+                Promedio: {{ user.average_score|round(1) }}
+            </span>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Estadísticas -->
+        <div class="stats-section">
+            <h2><i class="fas fa-chart-line"></i> Tus Estadísticas</h2>
+            
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <i class="fas fa-clipboard-check"></i>
+                    <div class="stat-content">
+                        <h3>{{ evaluations|length }}</h3>
+                        <p>Evaluaciones</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <i class="fas fa-trophy"></i>
+                    <div class="stat-content">
+                        <h3>{{ badges|length }}/12</h3>
+                        <p>Badges</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <i class="fas fa-star"></i>
+                    <div class="stat-content">
+                        <h3>{{ user.average_score|round(1) }}</h3>
+                        <p>Promedio</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Próximos Badges -->
+        <div class="badges-section">
+            <h2><i class="fas fa-medal"></i> Próximos Logros</h2>
+            
+            {% if next_badges %}
+                {% for badge in next_badges %}
+                <div class="badge-progress-card">
+                    <div class="badge-icon">🔒</div>
+                    <div class="badge-info">
+                        <h3>{{ badge.name }}</h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ badge.percentage }}%"></div>
+                        </div>
+                        <p>{{ badge.percentage|round(0)|int }}% completado</p>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">¡Felicitaciones! Has desbloqueado todos los badges.</p>
+            {% endif %}
+            
+            <a href="{{ url_for('student_profile') }}" class="btn btn-secondary">
+                Ver todos los badges
+            </a>
+        </div>
+
+        <!-- Evaluaciones Recientes -->
+        <div class="evaluations-section">
+            <h2><i class="fas fa-history"></i> Evaluaciones Recientes</h2>
+            
+            {% if evaluations %}
+                <div class="evaluations-list">
+                    {% for eval in evaluations %}
+                    <div class="evaluation-item">
+                        <div class="evaluation-icon">
+                            {% if eval.status == 'approved' %}
+                                <i class="fas fa-check-circle text-success"></i>
+                            {% else %}
+                                <i class="fas fa-times-circle text-danger"></i>
+                            {% endif %}
+                        </div>
+                        <div class="evaluation-info">
+                            <h4>{{ eval.exercise_title }}</h4>
+                            <p class="text-muted">{{ eval.topic }} - {{ eval.date }}</p>
+                        </div>
+                        <div class="evaluation-score">
+                            <span class="score-badge score-{{ eval.status }}">
+                                {{ eval.score }}
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-clipboard"></i>
+                    <p>Aún no has completado ninguna evaluación</p>
+                    <a href="{{ url_for('student_exercises') }}" class="btn btn-primary">
+                        <i class="fas fa-book"></i> Ver Ejercicios
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Badges Desbloqueados -->
+        <div class="unlocked-badges-section">
+            <h2><i class="fas fa-trophy"></i> Tus Badges</h2>
+            
+            {% if badges %}
+                <div class="badges-grid">
+                    {% for badge in badges[:6] %}
+                    <div class="badge-card unlocked">
+                        <div class="badge-icon-large">{{ badge.icon }}</div>
+                        <h4>{{ badge.name }}</h4>
+                        <p class="text-muted">{{ badge.description }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                {% if badges|length > 6 %}
+                    <a href="{{ url_for('student_profile') }}" class="btn btn-link">
+                        Ver todos ({{ badges|length }})
+                    </a>
+                {% endif %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-medal"></i>
+                    <p>¡Comienza a resolver ejercicios para desbloquear badges!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <a href="{{ url_for('student_exercises') }}" class="action-btn action-primary">
+            <i class="fas fa-book"></i>
+            <span>Ver Ejercicios</span>
+        </a>
+        <a href="{{ url_for('student_profile') }}" class="action-btn action-secondary">
+            <i class="fas fa-user"></i>
+            <span>Mi Perfil</span>
+        </a>
+    </div>
+</div>
+{% endblock %}

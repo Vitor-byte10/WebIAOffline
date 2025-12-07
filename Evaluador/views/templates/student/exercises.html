@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Ejercicios{% endblock %}
+
+{% block content %}
+<div class="container exercises">
+    <div class="page-header">
+        <h1><i class="fas fa-book"></i> Ejercicios de Python</h1>
+        <p class="subtitle">33 ejercicios organizados por tema y dificultad</p>
+    </div>
+
+    {% for topic, data in topics.items() %}
+    <div class="topic-section">
+        <div class="topic-header">
+            <h2>
+                {% if topic == 'variables' %}
+                    <i class="fas fa-box"></i> Variables
+                {% elif topic == 'condicionales' %}
+                    <i class="fas fa-code-branch"></i> Condicionales
+                {% elif topic == 'bucles' %}
+                    <i class="fas fa-sync"></i> Bucles
+                {% elif topic == 'funciones' %}
+                    <i class="fas fa-cogs"></i> Funciones
+                {% elif topic == 'listas' %}
+                    <i class="fas fa-list"></i> Listas
+                {% elif topic == 'poo' %}
+                    <i class="fas fa-cube"></i> POO
+                {% endif %}
+                {{ topic|title }}
+            </h2>
+            <span class="topic-count">{{ data.count }} ejercicios</span>
+        </div>
+
+        <div class="exercises-grid">
+            {% for exercise in data.exercises %}
+            <div class="exercise-card">
+                <div class="exercise-header">
+                    <h3>{{ exercise.title }}</h3>
+                    <span class="difficulty-badge difficulty-{{ exercise.difficulty|lower|replace('á','a')|replace('í','i') }}">
+                        {{ exercise.difficulty }}
+                    </span>
+                </div>
+                <p class="exercise-description">{{ exercise.description }}</p>
+                <a href="{{ url_for('solve_exercise', exercise_id=exercise.id) }}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-code"></i> Resolver
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
