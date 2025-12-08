@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Estudiantes{% endblock %}
+
+{% block content %}
+<div class="container students-list">
+    <div class="page-header">
+        <h1><i class="fas fa-users"></i> Estudiantes</h1>
+        <p class="subtitle">{{ students|length }} estudiantes registrados</p>
+    </div>
+
+    {% if students %}
+        <!-- Filtros -->
+        <div class="filters-bar">
+            <input type="text" id="searchInput" placeholder="Buscar por nombre o email..." class="search-input">
+            
+            <select id="levelFilter" class="filter-select">
+                <option value="">Todos los niveles</option>
+                <option value="Principiante">Principiante</option>
+                <option value="Intermedio">Intermedio</option>
+                <option value="Avanzado">Avanzado</option>
+            </select>
+        </div>
+
+        <!-- Tabla de Estudiantes -->
+        <div class="students-table-container">
+            <table class="students-table">
+                <thead>
+                    <tr>
+                        <th>Estudiante</th>
+                        <th>Nivel</th>
+                        <th>Promedio</th>
+                        <th>Evaluaciones</th>
+                        <th>Registrado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="studentsTableBody">
+                    {% for student in students %}
+                    <tr data-name="{{ student.name|lower }}" 
+                        data-email="{{ student.email|lower }}" 
+                        data-level="{{ student.level }}">
+                        <td>
+                            <div class="student-cell">
+                                <div class="student-avatar">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <div class="student-details">
+                                    <strong>{{ student.name }}</strong>
+                                    <small>{{ student.email }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="level-badge level-{{ student.level|lower }}">
+                                {{ student.level }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="score-badge score-{{ 'approved' if student.average >= 60 else 'failed' }}">
+                                {{ student.average }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge badge-info">
+                                {{ student.evaluations }}
+                            </span>
+                        </td>
+                        <td>
+                            <small class="text-muted">
+                                {{ student.registered[:10] }}
+                            </small>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('teacher_student_detail', student_id=student.id) }}" 
+                               class="btn btn-sm btn-primary">
+                                <i class="fas fa-eye"></i> Ver Detalles
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div id="noResults" class="empty-state" style="display: none;">
+            <i class="fas fa-search"></i>
+            <p>No se encontraron estudiantes con ese criterio</p>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-users-slash"></i>
+            <p>No hay estudiantes registrados aún</p>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+// Búsqueda en tiempo real
+document.getElementById('searchInput').addEventListener('input', filterStudents);
+document.getElementById('levelFilter').addEventListener('change', filterStudents);
+
+function filterStudents() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const levelFilter = document.getElementById('levelFilter').value;
+    const rows = document.querySelectorAll('#studentsTableBody tr');
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+        const name = row.dataset.name;
+        const email = row.dataset.email;
+        const level = row.dataset.level;
+
+        const matchesSearch = name.includes(searchTerm) || email.includes(searchTerm);
+        const matchesLevel = !levelFilter || level === levelFilter;
+
+        if (matchesSearch && matchesLevel) {
+            row.style.display = '';
+            visibleCount++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+
+    // Mostrar mensaje si no hay resultados
+    document.getElementById('noResults').style.display = visibleCount === 0 ? 'block' : 'none';
+}
+</script>
+{% endblock %}

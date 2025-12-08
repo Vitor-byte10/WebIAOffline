@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar Sesión{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <i class="fas fa-sign-in-alt"></i>
+            <h2>Iniciar Sesión</h2>
+        </div>
+        
+        <form id="loginForm" class="auth-form">
+            <div class="form-group">
+                <label for="email">
+                    <i class="fas fa-envelope"></i> Correo Electrónico
+                </label>
+                <input type="email" id="email" name="email" required 
+                       placeholder="tu@email.com">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">
+                    <i class="fas fa-lock"></i> Contraseña
+                </label>
+                <input type="password" id="password" name="password" required 
+                       placeholder="••••••••">
+            </div>
+            
+            <div id="errorMessage" class="error-message" style="display: none;"></div>
+            
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+            </button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>¿No tienes cuenta? 
+                <a href="{{ url_for('register') }}">Regístrate aquí</a>
+            </p>
+        </div>
+        
+        <div class="demo-credentials">
+            <p><strong>Demo:</strong></p>
+            <p>👨‍🏫 Profesor: admin@evaluador.com / admin123</p>
+            <p>👨‍🎓 Estudiante: estudiante@test.com / test123</p>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const errorDiv = document.getElementById('errorMessage');
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    
+    // Limpiar error anterior
+    errorDiv.style.display = 'none';
+    
+    // Deshabilitar botón
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Iniciando...';
+    submitBtn.disabled = true;
+    
+    try {
+        console.log('📤 Enviando login request...');
+        
+        const response = await fetch('/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({ email, password })
+        });
+        
+        console.log('📥 Respuesta recibida:', response.status);
+        
+        const data = await response.json();
+        console.log('📦 Datos:', data);
+        
+        if (data.success) {
+            console.log('✅ Login exitoso, redirigiendo a:', data.redirect);
+            window.location.href = data.redirect;
+        } else {
+            console.error('❌ Login fallido:', data.error);
+            errorDiv.textContent = data.error || 'Error al iniciar sesión';
+            errorDiv.style.display = 'block';
+            
+            // Restaurar botón
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }
+    } catch (error) {
+        console.error('❌ Error de conexión:', error);
+        errorDiv.textContent = 'Error de conexión. Verifica que el servidor esté funcionando.';
+        errorDiv.style.display = 'block';
+        
+        // Restaurar botón
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }
+});
+
+// Auto-llenar con credenciales demo al hacer click
+document.querySelectorAll('.demo-credentials p').forEach(p => {
+    if (p.textContent.includes('admin@evaluador.com')) {
+        p.style.cursor = 'pointer';
+        p.title = 'Click para auto-completar';
+        p.addEventListener('click', () => {
+            document.getElementById('email').value = 'admin@evaluador.com';
+            document.getElementById('password').value = 'admin123';
+        });
+    } else if (p.textContent.includes('estudiante@test.com')) {
+        p.style.cursor = 'pointer';
+        p.title = 'Click para auto-completar';
+        p.addEventListener('click', () => {
+            document.getElementById('email').value = 'estudiante@test.com';
+            document.getElementById('password').value = 'test123';
+        });
+    }
+});
+</script>
+{% endblock %}
